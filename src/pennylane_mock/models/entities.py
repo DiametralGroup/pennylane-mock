@@ -402,6 +402,24 @@ class SupplierInvoice(Permissive):
 # ── Banking ────────────────────────────────────────────────────────────────────
 
 
+class ProAccountEmployee(Permissive):
+    """The cardholder of a payment made with a card of Pennylane's business account."""
+
+    id: int
+    first_name: str
+    last_name: str
+
+
+class ProAccountExpense(Permissive):
+    """What a movement paid with a card of Pennylane's business account ("Compte
+    Pro") carries: the cardholder and the card, masked. `null` on every other
+    movement, a card of another bank's included: there is no card object and no
+    card filter in API v2, this is the only place a card shows."""
+
+    employee: ProAccountEmployee
+    card_masked_number: str
+
+
 class Transaction(Permissive):
     """A bank movement. `amount` is SIGNED; `outstanding_balance` is `null`
     when there's nothing left to reconcile and an amount when there is."""
@@ -418,7 +436,7 @@ class Transaction(Permissive):
     fee: str | None = None
     journal: Reference
     bank_account: Reference
-    pro_account_expense: dict[str, Any] | None = None
+    pro_account_expense: ProAccountExpense | None = None
     customer: Reference | None = None
     supplier: Reference | None = None
     categories: list[AllocatedCategory]

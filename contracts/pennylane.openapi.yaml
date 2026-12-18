@@ -4,7 +4,7 @@ info:
   description: Read-only mock of the Pennylane v2 API on the « Boréal Conseil » world.
     Cursor envelope `{items, has_more, next_cursor}`, amounts as STRINGS, granular
     scopes, changelogs for incremental extraction.
-  version: 0.2.0
+  version: 0.4.0
 servers:
 - url: https://app.pennylane.com
 paths:
@@ -10638,6 +10638,48 @@ components:
 
 
         The **429 has no JSON body at all**: it renders plain text.'
+    ProAccountEmployee:
+      properties:
+        id:
+          type: integer
+          title: Id
+        first_name:
+          type: string
+          title: First Name
+        last_name:
+          type: string
+          title: Last Name
+      additionalProperties: true
+      type: object
+      required:
+      - id
+      - first_name
+      - last_name
+      title: ProAccountEmployee
+      description: The cardholder of a payment made with a card of Pennylane's business
+        account.
+    ProAccountExpense:
+      properties:
+        employee:
+          $ref: '#/components/schemas/ProAccountEmployee'
+        card_masked_number:
+          type: string
+          title: Card Masked Number
+      additionalProperties: true
+      type: object
+      required:
+      - employee
+      - card_masked_number
+      title: ProAccountExpense
+      description: 'What a movement paid with a card of Pennylane''s business account
+        ("Compte
+
+        Pro") carries: the cardholder and the card, masked. `null` on every other
+
+        movement, a card of another bank''s included: there is no card object and
+        no
+
+        card filter in API v2, this is the only place a card shows.'
     Product:
       properties:
         id:
@@ -10994,10 +11036,8 @@ components:
           $ref: '#/components/schemas/Reference'
         pro_account_expense:
           anyOf:
-          - additionalProperties: true
-            type: object
+          - $ref: '#/components/schemas/ProAccountExpense'
           - type: 'null'
-          title: Pro Account Expense
         customer:
           anyOf:
           - $ref: '#/components/schemas/Reference'

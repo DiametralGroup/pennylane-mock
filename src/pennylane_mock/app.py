@@ -84,7 +84,7 @@ from .settings import settings
 from .state import state
 
 PREFIX = "/api/external/v2"
-VERSION = "0.2.0"
+VERSION = "0.4.0"
 
 
 # ═════════════════════════════════════════════════════════════════════════════

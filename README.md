@@ -182,8 +182,23 @@ the world has evolved.
 | suppliers | 5 |
 | customer invoices | 60, including drafts, one credit note, and one customer with **zero** invoices |
 | supplier invoices | 34, across three `accounting_status` values |
-| bank transactions | 90, three of them **deliberately unreconciled** |
+| bank transactions | 90, three of them **deliberately unreconciled**, ten paid with the two cards of the business account (`pro_account_expense`) |
 | ledger entries / lines | 181 / 460 |
+
+### Card payments (since 0.4.0)
+
+API v2 has no card object and no card filter. A movement paid with a card of
+Pennylane's business account ("Compte Pro") carries
+`pro_account_expense = {employee: {id, first_name, last_name}, card_masked_number}`;
+every other movement carries `null`, a card of another bank's included. Two
+monthly purchases are paid this way (`CB …` labels, two cards ending 4242 and
+1881, two cardholders); each is matched to its supplier invoice, which holds the
+VAT and the `public_file_url` the movement does not. A payment still pending at
+the card is not in Pennylane, so not here either.
+
+Transactions also filter on **`bank_account_id`**, as the vendor's do, though
+each carries a `bank_account` reference rather than that field: a filter on
+`<name>_id` that the item does not carry reads the id of its `<name>` reference.
 
 ### What is shared with the sibling mocks, and what is not
 

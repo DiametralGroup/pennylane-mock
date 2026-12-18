@@ -1379,6 +1379,28 @@ def _achats(
 # ═════════════════════════════════════════════════════════════════════════════
 
 
+#: Purchases paid with a card of Pennylane's business account ("Compte Pro"),
+#: rather than by direct debit: invoice label → (cardholder id, first name,
+#: last name, last four digits). Two cards, two cardholders, so a consumer that
+#: filters on one card or one person is tested. Pennylane fills
+#: `pro_account_expense` on these movements only.
+_PAYE_PAR_CARTE: dict[str, tuple[int, str, str, str]] = {
+    "Abonnement observabilité": (31, "Alex", "Moreau", "4242"),
+    "Liens et téléphonie": (32, "Sam", "Leroy", "1881"),
+}
+
+
+def _carte(libelle: str) -> dict[str, Any] | None:
+    paye = _PAYE_PAR_CARTE.get(libelle)
+    if paye is None:
+        return None
+    ident, prenom, nom, fin = paye
+    return {
+        "employee": {"id": ident, "first_name": prenom, "last_name": nom},
+        "card_masked_number": f"**** **** **** {fin}",
+    }
+
+
 def _banque(  # noqa: PLR0915, PLR0917 — the bank sees ALL flows pass through
     grand: Grand,
     comptes_bancaires: list[dict[str, Any]],
@@ -1457,7 +1479,9 @@ def _banque(  # noqa: PLR0915, PLR0917 — the bank sees ALL flows pass through
                 apparie_facture_client.setdefault(facture["id"], []).append(ident)
         else:
             tiers = r["fournisseur"]
-            libelle = f"PRLV SEPA {tiers['name'].upper()} {facture['invoice_number']}"
+            carte = _carte(facture["label"])
+            prefixe = "CB" if carte else "PRLV SEPA"
+            libelle = f"{prefixe} {tiers['name'].upper()} {facture['invoice_number']}"
             ecriture = grand.passer(
                 journal="BQ",
                 jour=jour,
@@ -1483,6 +1507,7 @@ def _banque(  # noqa: PLR0915, PLR0917 — the bank sees ALL flows pass through
                 categories=_categorie(categories, "Paris"),
                 rng=rng,
             )
+            transaction["pro_account_expense"] = carte
             apparie_facture_fournisseur.setdefault(facture["id"], []).append(ident)
         transactions.append(transaction)
         ident += 1
