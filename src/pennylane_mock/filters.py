@@ -112,6 +112,23 @@ def parse_filter(raw: str | None) -> list[dict[str, Any]]:
     return list(parsed)
 
 
+def _field(element: dict[str, Any], field: str, value: Any) -> Any:
+    """The value a filter compares.
+
+    A field the element carries, as it is. Otherwise `<name>_id` reads the id of
+    the element's `<name>` reference: the vendor filters transactions on
+    `bank_account_id` while each one carries `bank_account: {id, url}`. The id is
+    compared as text when the filter's value is text, as a query string's is.
+    """
+    if field in element or not field.endswith("_id"):
+        return element.get(field)
+    reference = element.get(field.removesuffix("_id"))
+    if not isinstance(reference, dict) or "id" not in reference:
+        return None
+    wanted = value[0] if isinstance(value, list) and value else value
+    return str(reference["id"]) if isinstance(wanted, str) else reference["id"]
+
+
 def apply_filter(
     elements: list[dict[str, Any]], filters: list[dict[str, Any]]
 ) -> list[dict[str, Any]]:
@@ -119,7 +136,7 @@ def apply_filter(
     result = elements
     for f in filters:
         field, operator, value = f["field"], f["operator"], f["value"]
-        result = [e for e in result if _matches(e.get(field), operator, value)]
+        result = [e for e in result if _matches(_field(e, field, value), operator, value)]
     return result
 
 
